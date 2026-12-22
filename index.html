@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Karambol</title>
+<meta name="description" content="Karambol pakai jurus. Lawan komputer atau teman lewat kode.">
+<meta property="og:title" content="Karambol">
+<meta property="og:description" content="Karambol pakai jurus. Lawan komputer atau teman lewat kode.">
+<meta property="og:image" content="https://yudiyansah17-create.github.io/karambol/aset/pratinjau.jpg">
+<link rel="icon" href="aset/ratu.webp">
+<style>
+:root{--krem:#f6e7c6;--tua:#2a140d;--marun:#6d1f1c;--merah:#d2342b;--emas:#f0b13f}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#1a0d09;color:var(--krem);font-family:"Trebuchet MS","Segoe UI",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--emas);outline-offset:3px}
+[hidden]{display:none!important}
+.orang{position:fixed;display:flex;align-items:center;gap:10px;padding:8px 12px;background:rgba(42,20,13,.86);border:2px solid transparent;border-radius:12px;pointer-events:none;transition:border-color .2s}
+.orang.main{border-color:var(--emas)}
+.orang img{width:56px;height:56px;object-fit:cover;object-position:50% 8%;border-radius:10px;background:#5a3020}
+.orang b{display:block;font-size:17px;line-height:1.2}
+.orang small{display:block;font-size:13px;opacity:.85}
+.pip{display:flex;gap:3px;margin-top:5px}
+.pip i{width:11px;height:11px;border-radius:50%;border:1.5px solid rgba(246,231,198,.45)}
+.pip i.p{background:#f3e6c8;border-color:#f3e6c8}.pip i.h{background:#0d0a0a;border-color:#a08f78}.pip i.r{background:var(--merah);border-color:#ff9c8f}
+.lebar .orang{flex-direction:column;align-items:flex-start}
+.lebar .orang img{width:min(150px,28vh);height:min(150px,28vh);object-fit:contain;object-position:bottom;background:none}
+#geser{position:fixed;appearance:none;-webkit-appearance:none;height:44px;background:none;cursor:grab;margin:0;touch-action:none}
+#geser::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:#120805;border:2px solid #8a5a34}
+#geser::-moz-range-track{height:10px;border-radius:7px;background:#120805;border:2px solid #8a5a34}
+#geser::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:40px;margin-top:-15px;border-radius:50%;background:radial-gradient(circle,#2b56a8 0 22%,#f7efdc 24% 58%,#2b56a8 60% 72%,#f7efdc 74%);box-shadow:0 3px 6px #0009}
+#geser::-moz-range-thumb{width:38px;height:38px;border:0;border-radius:50%;background:radial-gradient(circle,#2b56a8 0 22%,#f7efdc 24% 58%,#2b56a8 60% 72%,#f7efdc 74%)}
+#geser.foto::-webkit-slider-thumb{background:var(--gacok) center/100% 100%}
+#geser.foto::-moz-range-thumb{background:var(--gacok) center/100% 100%}
+#geser:disabled{opacity:.35;cursor:default}
+#toast{position:fixed;z-index:5;transform:translate(-50%,-50%);padding:10px 20px;border-radius:12px;background:var(--marun);font-weight:700;font-size:20px;text-align:center;max-width:86vw;pointer-events:none;opacity:0;transition:opacity .2s}
+#toast.ada{opacity:1}
+#petunjuk{position:fixed;transform:translate(-50%,-50%);width:max-content;max-width:78vw;padding:8px 14px;border-radius:10px;background:rgba(42,20,13,.92);font-size:15px;line-height:1.35;text-align:center;pointer-events:none}
+#tombol{position:fixed;top:max(8px,env(safe-area-inset-top));right:8px;display:flex;gap:6px}
+#tombol button{height:44px;padding:0 12px;border-radius:10px;background:rgba(42,20,13,.86);font-size:14px;font-weight:700}
+.orang small{white-space:nowrap}
+#jurus{position:fixed;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.lebar #jurus{grid-template-columns:1fr 1fr}
+#jurus button{height:44px;border-radius:10px;font-size:15px;font-weight:800;color:#fff;background:var(--w);border:2px solid transparent}
+#jurus button.pilihan{border-color:#fff;box-shadow:0 0 16px 3px var(--w)}
+#jurus button:disabled{opacity:.45;cursor:default}
+#jurus button.habis{background:#33211a;opacity:.6;text-decoration:line-through}
+.tirai{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(18,8,5,.62);overflow:auto;touch-action:auto}
+.kotak{width:min(440px,100%);padding:22px;border-radius:16px;background:var(--tua);border:3px solid #8a5a34}
+h1{font-size:clamp(38px,11vw,58px);line-height:1;letter-spacing:.02em;color:var(--emas);font-weight:900}
+#logo{display:block;width:100%;max-height:30vh;object-fit:contain}
+h2{font-size:28px;line-height:1.15}
+.kotak p{margin:8px 0 14px;font-size:16px;line-height:1.45}
+.pilih{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;margin-top:8px;padding:8px 14px;border-radius:12px;background:#4a2517;text-align:left}
+.pilih:hover{background:#613220}
+.pilih b{display:block;font-size:18px}.pilih span{font-size:14px;opacity:.88}
+.pilih img{width:50px;height:50px;object-fit:cover;object-position:50% 8%;border-radius:10px;background:#6d3b27}
+.pilih em{margin-left:auto;font-style:normal;font-size:13px;white-space:nowrap;opacity:.85}
+.pilih.utama{background:var(--merah)}.pilih.utama:hover{background:#e2483e}
+.kotak ul{padding-left:20px;margin:10px 0 16px}.kotak li{margin:7px 0;font-size:15.5px;line-height:1.4}
+#kode{font-size:64px;font-weight:900;letter-spacing:.16em;margin:6px 0 10px;color:var(--emas);line-height:1;user-select:text;-webkit-user-select:text}
+#isiKode{width:100%;height:58px;border-radius:12px;border:2px solid #8a5a34;background:#120805;color:var(--krem);font:900 30px/1 inherit;font-family:inherit;letter-spacing:.2em;text-align:center;text-transform:uppercase;user-select:text;-webkit-user-select:text}
+#isiKode::placeholder{color:#a98a6c;letter-spacing:.1em}
+#sambungan{position:fixed;transform:translate(-50%,-50%);padding:10px 16px;border-radius:12px;background:var(--marun);font-weight:700;font-size:16px;text-align:center;max-width:80vw;pointer-events:none}
+@media (max-height:460px){.kotak{width:min(720px,100%);padding:14px}#daftar{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}h1{font-size:32px}.kotak p{margin:4px 0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="orang" id="o1"></div>
+<div class="orang" id="o0"></div>
+<input type="range" id="geser" min="150" max="590" step="0.5" value="370" aria-label="Geser striker">
+<div id="jurus" aria-label="Pilih jurus">
+  <button data-j="api" style="--w:#c8420c">Api</button><button data-j="petir" style="--w:#1f62c9">Petir</button><button data-j="magnet" style="--w:#7a35b5">Magnet</button><button data-j="hantu" style="--w:#3b7a72">Hantu</button>
+</div>
+<div id="petunjuk" hidden>Geser striker di bawah. Lalu tarik ke belakang di papan dan lepas.</div>
+<div id="toast" role="status"></div>
+<div id="sambungan" role="status" hidden>Temanmu terputus. Menunggu dia kembali...</div>
+<div id="tombol"><button id="bSuara">Suara: nyala</button><button id="bMenu">Menu</button></div>
+
+<div class="tirai" id="menu"><div class="kotak">
+  <h1 id="judul">KARAMBOL</h1><img id="logo" alt="Karambol" hidden>
+  <p>Habiskan bijimu lebih dulu, dan jangan lupa ratunya.</p>
+  <div id="daftar"></div>
+  <button class="pilih" id="bJurus"><b></b></button>
+  <button class="pilih" id="bAturan"><b>Aturan main</b></button>
+  <button class="pilih" id="bKeluar" hidden><b>Keluar dari room</b></button>
+  <button class="pilih utama" id="bLanjut" hidden><b>Lanjutkan permainan</b></button>
+</div></div>
+
+<div class="tirai" id="online" hidden><div class="kotak">
+  <h2>Lawan teman</h2>
+  <div id="oPilih">
+    <p>Bikin room lalu kirim kodenya, atau masukkan kode dari temanmu.</p>
+    <button class="pilih utama" id="bRoom"><b>Bikin room</b></button>
+    <form id="fKode" style="margin-top:18px"><input id="isiKode" maxlength="4" placeholder="KODE" aria-label="Kode dari teman" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <button class="pilih"><b>Gabung</b></button></form>
+  </div>
+  <div id="oTunggu" hidden>
+    <p id="oJudul">Kode room kamu</p><div id="kode"></div>
+    <button class="pilih utama" id="bKirim"><b>Kirim ke teman</b></button>
+    <p id="oStatus" role="status" style="margin-top:14px"></p>
+  </div>
+  <button class="pilih" id="bBatal"><b>Kembali</b></button>
+</div></div>
+
+<div class="tirai" id="aturan" hidden><div class="kotak">
+  <h2>Aturan main</h2>
+  <ul>
+    <li>Pemain pertama memegang biji putih, lawannya hitam. Masing-masing 9 biji.</li>
+    <li>Bijimu masuk berarti kamu main lagi. Meleset berarti ganti giliran.</li>
+    <li>Ratu merah harus ditutup: masukkan satu bijimu di tembakan yang sama atau tepat sesudahnya. Kalau gagal, ratu kembali ke tengah.</li>
+    <li>Striker ikut masuk berarti foul: biji yang baru masuk dan satu biji denda kembali ke papan, lalu ganti giliran.</li>
+    <li>Biji terakhir baru sah kalau ratu sudah ditutup, olehmu atau lawan.</li>
+    <li>Jurus dipilih sebelum menembak, masing-masing sekali per permainan. <b>Api</b>: striker lebih kencang dan berat. <b>Petir</b>: benturan pertama menyetrum dua bijimu di dekatnya ke arah lubang. <b>Magnet</b>: lubang menarik bijimu yang sudah dekat. <b>Hantu</b>: striker menembus biji lawan.</li>
+    <li>Yang bijinya habis duluan menang.</li>
+  </ul>
+  <button class="pilih utama" id="bTutup"><b>Kembali</b></button>
+</div></div>
+
+<div class="tirai" id="usai" hidden><div class="kotak">
+  <h2 id="uJudul"></h2><p id="uIsi"></p>
+  <button class="pilih utama" id="bLagi"><b>Main lagi</b></button>
+  <button class="pilih" id="bPilih"><b>Pilih lawan lain</b></button>
+</div></div>
+<script src="aset/daftar.js?v=1797957786"></script>
+<script src="logika.js?v=1797957786"></script>
+<script src="online.js?v=1797957786"></script>
+<script src="gambar.js?v=1797957786"></script>
+<script src="main.js?v=1797957786"></script>
+</body>
+</html>
